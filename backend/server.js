@@ -39,16 +39,33 @@ app.listen(PORT, () => {
     console.log(`Server running on port ${PORT}`);
 });
 
-// Connect MongoDB
-if (process.env.MONGO_URI) {
-    mongoose.connect(process.env.MONGO_URI)
-        .then(() => {
-            console.log("MongoDB connected successfully");
-        })
-        .catch((error) => {
-            console.error("MongoDB connection failed:", error.message);
-            console.warn("Atlas tip: Ensure your IP is added to MongoDB Atlas Network Access whitelist.");
-        });
-} else {
-    console.warn("MONGO_URI not configured in .env");
-}
+// Connect MongoDB with automatic local fallback
+const connectDB = async () => {
+    const primaryUri = process.env.MONGO_URI;
+    const localUri = "mongodb://127.0.0.1:27017/nityadhikar";
+
+    if (!primaryUri) {
+        console.warn("MONGO_URI not configured in .env");
+        return;
+    }
+
+    try {
+        await mongoose.connect(primaryUri, { serverSelectionTimeoutMS: 4000 });
+        console.log("MongoDB connected successfully to primary database");
+    } catch (primaryError) {
+        console.error("Primary MongoDB connection failed:", primaryError.message);
+
+        if (primaryUri !== localUri) {
+            console.log("Attempting fallback connection to local MongoDB (127.0.0.1:27017)...");
+            try {
+                await mongoose.connect(localUri, { serverSelectionTimeoutMS: 3000 });
+                console.log("MongoDB connected successfully to local fallback database (127.0.0.1:27017)!");
+            } catch (fallbackError) {
+                console.error("Local MongoDB fallback also failed:", fallbackError.message);
+                console.warn("Atlas tip: Ensure your IP is added to MongoDB Atlas Network Access whitelist.");
+            }
+        }
+    }
+};
+
+connectDB();

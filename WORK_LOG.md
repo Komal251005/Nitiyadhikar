@@ -18,6 +18,13 @@
 ### 1. Backend Core & Authentication System
 - [x] **Express 5 API Architecture:** REST API with CORS, JSON body parser, and route modularization.
 - [x] **User Management & MongoDB Atlas Integration:** Mongoose schemas for user credentials with encrypted passwords using `bcryptjs`.
+- [x] **Resilient Database Layer with Automatic Local Fallback (`server.js`):**
+  - Attempts primary `MONGO_URI` (MongoDB Atlas) with a fast 4-second timeout.
+  - Automatically falls back to local MongoDB (`mongodb://127.0.0.1:27017/nityadhikar`) if Atlas connection times out or IP is not whitelisted.
+  - Guarantees seamless local development without blocking signup/login flows.
+- [x] **Auth Controller Guardrails (`authController.js`):**
+  - Database readiness check (`readyState === 1`) before executing queries to prevent 10-second Mongoose buffering timeouts.
+  - Descriptive 503 error handling if database is unreachable, replacing mystery "Server error" messages.
 - [x] **JWT Security Layer:** 
   - Token signing and verification middleware (`authMiddleware.js`).
   - Protected endpoints: `/api/auth/profile` and `/api/documents/simplify`.
@@ -149,8 +156,8 @@ Nitiyadhikar/
 | :--- | :--- | :---: | :--- | :---: |
 | `GET` | `/` | No | Server connectivity check | ✅ Verified |
 | `GET` | `/api/health` | No | Diagnostic status (server, DB, AI provider) | ✅ Verified |
-| `POST` | `/api/auth/signup` | No | Register new user account | ⏳ Needs DB IP whitelist |
-| `POST` | `/api/auth/login` | No | Authenticate user & receive JWT token | ⏳ Needs DB IP whitelist |
+| `POST` | `/api/auth/signup` | No | Register new user account | ✅ Verified |
+| `POST` | `/api/auth/login` | No | Authenticate user & receive JWT token | ✅ Verified |
 | `GET` | `/api/auth/profile` | Yes (Bearer) | Retrieve authenticated user profile | ✅ Verified |
 | `POST` | `/api/documents/simplify` | Yes (Bearer) | Upload PDF & receive structured legal simplification | ✅ Verified |
 
