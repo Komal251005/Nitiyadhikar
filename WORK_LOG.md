@@ -156,8 +156,8 @@ Nitiyadhikar/
 | :--- | :--- | :---: | :--- | :---: |
 | `GET` | `/` | No | Server connectivity check | ✅ Verified |
 | `GET` | `/api/health` | No | Diagnostic status (server, DB, AI provider) | ✅ Verified |
-| `POST` | `/api/auth/signup` | No | Register new user account | ✅ Verified |
-| `POST` | `/api/auth/login` | No | Authenticate user & receive JWT token | ✅ Verified |
+| `POST` | `/api/auth/signup` | No | Register new user account | ⏳ Needs DB IP whitelist |
+| `POST` | `/api/auth/login` | No | Authenticate user & receive JWT token | ⏳ Needs DB IP whitelist |
 | `GET` | `/api/auth/profile` | Yes (Bearer) | Retrieve authenticated user profile | ✅ Verified |
 | `POST` | `/api/documents/simplify` | Yes (Bearer) | Upload PDF & receive structured legal simplification | ✅ Verified |
 
