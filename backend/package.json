@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "node test_simplifier.js",
+    "test": "node test_simplifier.js && node test_legal_query.js",
     "start": "node server.js",
     "dev": "nodemon server.js"
   },

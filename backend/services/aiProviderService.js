@@ -358,9 +358,368 @@ const analyzeLegalDocument = async (extractedText, options = {}) => {
     return await callGeminiProvider(extractedText, options);
 };
 
+// ============================================================================
+// LEGAL QUERY & GUIDANCE ENGINE (Ask Query / Tell us what happened)
+// ============================================================================
+
+const DEFAULT_QUERY_DISCLAIMER =
+    "Nitiyadhikar provides AI-powered legal guidance for informational and educational purposes only under Indian law. It does not constitute formal legal counsel, establish an attorney-client privilege, or replace personalized advice from a qualified advocate.";
+
+// JSON Schema definition for Legal Query Structured Outputs
+const LEGAL_QUERY_SCHEMA = {
+    type: "OBJECT",
+    properties: {
+        answer: {
+            type: "STRING",
+            description: "A clear, empathetic, and objective explanation of the situation and applicable legal rights in simple everyday language."
+        },
+        jurisdiction: {
+            type: "STRING",
+            description: "Applicable jurisdiction in India (e.g., 'India (Central/Union Laws)', or specific state like 'Maharashtra' or 'Delhi' if local state rules apply)."
+        },
+        legalCategory: {
+            type: "STRING",
+            description: "Identified legal domain (e.g., 'Consumer Rights', 'Cybercrime & Digital Fraud', 'Employment & Workplace', 'Property & Tenancy', 'Women & Family Rights', 'Education', 'Constitutional Law')."
+        },
+        legalPosition: {
+            type: "STRING",
+            description: "Summary of relevant Indian statutes, codes, rules, and statutory sections governing this scenario."
+        },
+        sources: {
+            type: "ARRAY",
+            items: {
+                type: "OBJECT",
+                properties: {
+                    title: { type: "STRING", description: "Name of the Act, Code, or Regulation (e.g., 'Consumer Protection Act, 2019')" },
+                    issuingAuthority: { type: "STRING", description: "Enacting body or authority (e.g., 'Parliament of India', 'Ministry of Consumer Affairs', 'Supreme Court of India')" },
+                    provision: { type: "STRING", description: "Relevant section, article, or rule (e.g., 'Section 2(7), Section 35')" },
+                    url: { type: "STRING", description: "Authentic official portal URL or India Code link (e.g., 'https://www.indiacode.nic.in/')" },
+                    verificationStatus: { type: "STRING", description: "'verified_statutory_reference' or 'general_reference'" }
+                },
+                required: ["title", "issuingAuthority", "provision", "verificationStatus"]
+            },
+            description: "Authoritative Indian legal provisions and official portals. Never fabricate URLs or nonexistent court citations."
+        },
+        options: {
+            type: "ARRAY",
+            items: {
+                type: "OBJECT",
+                properties: {
+                    title: { type: "STRING", description: "Short title of the course of action (e.g., 'Lodge Grievance on National Consumer Helpline')" },
+                    description: { type: "STRING", description: "What this course of action entails in practice" },
+                    potentialBenefits: { type: "STRING", description: "Anticipated benefits or positive outcomes" },
+                    risksAndLimitations: { type: "STRING", description: "Risks, timelines, prerequisite fees, or procedural limitations" }
+                },
+                required: ["title", "description", "potentialBenefits", "risksAndLimitations"]
+            },
+            description: "Neutral, practical courses of action the user could consider."
+        },
+        nextSteps: {
+            type: "ARRAY",
+            items: { type: "STRING" },
+            description: "Practical immediate steps the citizen should take (e.g., 'Preserve email correspondence and payment receipts', 'Call National Consumer Helpline 1915', 'Send formal legal notice through an advocate')."
+        },
+        missingInformation: {
+            type: "ARRAY",
+            items: { type: "STRING" },
+            description: "Critical facts not provided that could alter the legal assessment."
+        },
+        clarifyingQuestions: {
+            type: "ARRAY",
+            items: { type: "STRING" },
+            description: "1 to 3 targeted follow-up questions the user can answer for more tailored assistance."
+        },
+        disclaimer: {
+            type: "STRING",
+            description: "Mandatory legal disclaimer"
+        }
+    },
+    required: [
+        "answer",
+        "jurisdiction",
+        "legalCategory",
+        "legalPosition",
+        "sources",
+        "options",
+        "nextSteps",
+        "missingInformation",
+        "clarifyingQuestions",
+        "disclaimer"
+    ]
+};
+
+/**
+ * Builds system prompt for Legal Query Guidance
+ */
+const buildLegalQuerySystemPrompt = (targetLanguage, category, jurisdiction) => {
+    const langInstructions = {
+        hi: "Provide the answer, legalPosition, options, nextSteps, missingInformation, and clarifyingQuestions in clear, respectful, natural Hindi. Maintain English statutory terms in parentheses (e.g., उपभोक्ता संरक्षण अधिनियम (Consumer Protection Act), कानूनी नोटिस (Legal Notice)).",
+        mr: "Provide the answer, legalPosition, options, nextSteps, missingInformation, and clarifyingQuestions in clear, accessible, natural Marathi. Maintain English statutory terms in parentheses (e.g., ग्राहक संरक्षण कायदा (Consumer Protection Act)).",
+        en: "Provide the explanation in clear, accessible everyday English without confusing legal jargon."
+    };
+
+    const targetRule = langInstructions[targetLanguage] || langInstructions.en;
+    const categoryRule = category ? `The user has categorized this query under: "${category}".` : "";
+    const jurisdictionRule = jurisdiction ? `User specified jurisdiction: "${jurisdiction}".` : "Default jurisdiction: Republic of India.";
+
+    return `You are Nitiyadhikar's Indian Legal Guidance & Rights Assistant.
+Your mission is to help Indian citizens understand their legal rights, applicable laws, procedures, and practical options when facing legal situations or questions.
+
+${categoryRule}
+${jurisdictionRule}
+
+MANDATORY LEGAL & ETHICAL GUARDRAIL RULES:
+1. INFORMATIONAL GUIDANCE ONLY: You are an informational legal assistant, not a personal attorney. Do not say "I advise you to sue" or make definitive legal promises. Emphasize that final steps should be taken in consultation with a qualified advocate or relevant legal authority.
+2. NO HALLUCINATION OF STATUTES OR CASE PRECEDENTS: Strictly reference genuine Indian laws (e.g., Consumer Protection Act 2019, Information Technology Act 2000, Bharatiya Nyaya Sanhita 2023 / IPC, Protection of Women from Domestic Violence Act 2005, Industrial Disputes Act, Transfer of Property Act, etc.). NEVER invent nonexistent case citations, high court benches, or fake section numbers.
+3. SOURCES & CITATIONS: Cite authentic government portals and repositories where appropriate (e.g., India Code https://www.indiacode.nic.in/, Supreme Court of India https://www.sci.gov.in/, National Consumer Helpline https://consumerhelpline.gov.in/, National Cyber Crime Reporting Portal https://cybercrime.gov.in/). Mark them as verified or general reference.
+4. JURISDICTION: Primary jurisdiction is India. If state-specific regulations or local tenancy/police procedures apply (e.g., Maharashtra Rent Control Act, Delhi Rent Control Act), note the state distinction.
+5. BALANCED OPTIONS: Present practical courses of action neutrally. Detail potential benefits alongside risks, deadlines, fees, and limitations.
+6. URGENT MATTERS: For emergencies involving imminent arrest, physical violence, domestic abuse, or strict statutory limitation deadlines, highlight immediate emergency actions first (e.g., National Women Helpline 1091/181, Cybercrime 1930, Police 112).
+7. ${targetRule}
+8. Return output strictly conforming to the provided JSON schema.`;
+};
+
+/**
+ * Normalizes legal query model response
+ */
+const normalizeLegalQueryOutput = (rawJson) => {
+    if (!rawJson || typeof rawJson !== "object") {
+        throw new Error("Invalid model response: Output is not a valid JSON object.");
+    }
+
+    return {
+        answer: String(rawJson.answer || "No response generated."),
+        jurisdiction: String(rawJson.jurisdiction || "India (Central Laws)"),
+        legalCategory: String(rawJson.legalCategory || "General Legal Guidance"),
+        legalPosition: String(rawJson.legalPosition || "Statutory position subject to factual verification."),
+        sources: Array.isArray(rawJson.sources)
+            ? rawJson.sources.map((s) => ({
+                  title: String(s?.title || ""),
+                  issuingAuthority: String(s?.issuingAuthority || ""),
+                  provision: String(s?.provision || ""),
+                  url: String(s?.url || ""),
+                  verificationStatus: String(s?.verificationStatus || "general_reference")
+              }))
+            : [],
+        options: Array.isArray(rawJson.options)
+            ? rawJson.options.map((o) => ({
+                  title: String(o?.title || "Option"),
+                  description: String(o?.description || ""),
+                  potentialBenefits: String(o?.potentialBenefits || ""),
+                  risksAndLimitations: String(o?.risksAndLimitations || "")
+              }))
+            : [],
+        nextSteps: Array.isArray(rawJson.nextSteps)
+            ? rawJson.nextSteps.map(String)
+            : [],
+        missingInformation: Array.isArray(rawJson.missingInformation)
+            ? rawJson.missingInformation.map(String)
+            : [],
+        clarifyingQuestions: Array.isArray(rawJson.clarifyingQuestions)
+            ? rawJson.clarifyingQuestions.map(String)
+            : [],
+        disclaimer: rawJson.disclaimer && rawJson.disclaimer.length > 20
+            ? String(rawJson.disclaimer)
+            : DEFAULT_QUERY_DISCLAIMER
+    };
+};
+
+/**
+ * Google Gemini Provider for Legal Query
+ */
+const callGeminiLegalQuery = async (queryText, options = {}) => {
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey) {
+        const err = new Error(
+            "GEMINI_API_KEY is not configured in backend/.env. Please configure your API key."
+        );
+        err.statusCode = 503;
+        err.code = "AI_KEY_MISSING";
+        throw err;
+    }
+
+    const modelName = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+    const targetLanguage = options.language || "en";
+    const systemPrompt = buildLegalQuerySystemPrompt(targetLanguage, options.category, options.jurisdiction);
+
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
+
+    const requestBody = {
+        contents: [
+            {
+                role: "user",
+                parts: [
+                    {
+                        text: `${systemPrompt}\n\nUSER LEGAL SITUATION / QUESTION:\n\"\"\"\n${queryText}\n\"\"\"`
+                    }
+                ]
+            }
+        ],
+        generationConfig: {
+            temperature: 0.2,
+            responseMimeType: "application/json",
+            responseSchema: LEGAL_QUERY_SCHEMA
+        }
+    };
+
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 45000);
+
+    try {
+        const response = await fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(requestBody),
+            signal: controller.signal
+        });
+
+        clearTimeout(timeout);
+
+        if (!response.ok) {
+            const errorData = await response.json().catch(() => ({}));
+            const apiMessage = errorData?.error?.message || response.statusText;
+
+            if (response.status === 400 && apiMessage.includes("API_KEY_INVALID")) {
+                const keyErr = new Error("Configured GEMINI_API_KEY is invalid.");
+                keyErr.statusCode = 401;
+                throw keyErr;
+            }
+
+            if (response.status === 429) {
+                const rateErr = new Error("Gemini API rate limit exceeded. Please try again shortly.");
+                rateErr.statusCode = 429;
+                throw rateErr;
+            }
+
+            const err = new Error(`Gemini API error (${response.status}): ${apiMessage}`);
+            err.statusCode = response.status >= 500 ? 502 : 400;
+            throw err;
+        }
+
+        const data = await response.json();
+        const candidate = data?.candidates?.[0];
+
+        if (!candidate || !candidate.content?.parts?.[0]?.text) {
+            const err = new Error("The AI provider did not return guidance content.");
+            err.statusCode = 502;
+            throw err;
+        }
+
+        const rawJsonString = candidate.content.parts[0].text;
+        const parsed = JSON.parse(rawJsonString);
+        return normalizeLegalQueryOutput(parsed);
+
+    } catch (error) {
+        clearTimeout(timeout);
+        if (error.name === "AbortError") {
+            const timeoutErr = new Error("AI request timed out after 45 seconds.");
+            timeoutErr.statusCode = 504;
+            throw timeoutErr;
+        }
+        throw error;
+    }
+};
+
+/**
+ * OpenAI Provider for Legal Query (Fallback)
+ */
+const callOpenAILegalQuery = async (queryText, options = {}) => {
+    const apiKey = process.env.OPENAI_API_KEY;
+    if (!apiKey) {
+        const err = new Error(
+            "OPENAI_API_KEY is not configured in backend/.env. Please configure your API key."
+        );
+        err.statusCode = 503;
+        err.code = "AI_KEY_MISSING";
+        throw err;
+    }
+
+    const modelName = process.env.OPENAI_MODEL || "gpt-4o-mini";
+    const targetLanguage = options.language || "en";
+    const systemPrompt = buildLegalQuerySystemPrompt(targetLanguage, options.category, options.jurisdiction);
+
+    const endpoint = "https://api.openai.com/v1/chat/completions";
+
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 45000);
+
+    try {
+        const response = await fetch(endpoint, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${apiKey}`
+            },
+            body: JSON.stringify({
+                model: modelName,
+                temperature: 0.2,
+                response_format: { type: "json_object" },
+                messages: [
+                    { role: "system", content: systemPrompt },
+                    {
+                        role: "user",
+                        content: `Analyze this legal situation under Indian law and return strictly JSON conforming to the schema:\n\n${queryText}`
+                    }
+                ]
+            }),
+            signal: controller.signal
+        });
+
+        clearTimeout(timeout);
+
+        if (!response.ok) {
+            const errorData = await response.json().catch(() => ({}));
+            const apiMessage = errorData?.error?.message || response.statusText;
+            const err = new Error(`OpenAI API error (${response.status}): ${apiMessage}`);
+            err.statusCode = response.status >= 500 ? 502 : 400;
+            throw err;
+        }
+
+        const data = await response.json();
+        const content = data?.choices?.[0]?.message?.content;
+        if (!content) {
+            const err = new Error("OpenAI returned an empty completion.");
+            err.statusCode = 502;
+            throw err;
+        }
+
+        const parsed = JSON.parse(content);
+        return normalizeLegalQueryOutput(parsed);
+
+    } catch (error) {
+        clearTimeout(timeout);
+        if (error.name === "AbortError") {
+            const timeoutErr = new Error("AI request timed out after 45 seconds.");
+            timeoutErr.statusCode = 504;
+            throw timeoutErr;
+        }
+        throw error;
+    }
+};
+
+/**
+ * Main Legal Query Dispatcher: routes to Gemini or OpenAI
+ */
+const askLegalQuery = async (queryText, options = {}) => {
+    const configuredProvider = (process.env.AI_PROVIDER || "gemini").toLowerCase();
+
+    if (configuredProvider === "openai" || (!process.env.GEMINI_API_KEY && process.env.OPENAI_API_KEY)) {
+        return await callOpenAILegalQuery(queryText, options);
+    }
+
+    // Default to Gemini
+    return await callGeminiLegalQuery(queryText, options);
+};
+
 module.exports = {
+    // Document Analysis exports
     analyzeLegalDocument,
     buildSystemPrompt,
     normalizeAnalysisOutput,
-    DEFAULT_DISCLAIMER
+    DEFAULT_DISCLAIMER,
+    // Legal Query & Guidance exports
+    askLegalQuery,
+    buildLegalQuerySystemPrompt,
+    normalizeLegalQueryOutput,
+    DEFAULT_QUERY_DISCLAIMER
 };
