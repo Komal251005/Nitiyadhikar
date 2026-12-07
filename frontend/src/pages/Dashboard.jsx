@@ -17,6 +17,8 @@ function Dashboard() {
                 setUser(data.user);
             } catch (err) {
                 console.error("Failed to fetch user profile", err);
+                localStorage.removeItem("token");
+                navigate("/login");
             } finally {
                 setLoading(false);
             }

@@ -1,10 +1,17 @@
 const User = require("../models/User");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
+const mongoose = require("mongoose");
 
 // Signup
 const signup = async (req, res) => {
     try {
+        if (mongoose.connection.readyState !== 1) {
+            return res.status(503).json({
+                message: "Database is currently disconnected. Please verify MongoDB service or Atlas IP whitelist."
+            });
+        }
+
         const {
             firstName,
             lastName,
@@ -89,8 +96,11 @@ const signup = async (req, res) => {
 
     } catch (error) {
         console.error("Signup error:", error.message);
-        res.status(500).json({
-            message: "Server error during registration"
+        const isDbError = error.name === "MongooseError" || error.message.includes("buffering timed out");
+        res.status(isDbError ? 503 : 500).json({
+            message: isDbError
+                ? "Database connection timed out. Please verify MongoDB status."
+                : (error.message || "Server error during registration")
         });
     }
 };
@@ -98,6 +108,12 @@ const signup = async (req, res) => {
 // Login
 const login = async (req, res) => {
     try {
+        if (mongoose.connection.readyState !== 1) {
+            return res.status(503).json({
+                message: "Database is currently disconnected. Please verify MongoDB service or Atlas IP whitelist."
+            });
+        }
+
         const { username, password } = req.body;
 
         if (!username || !password) {
@@ -163,8 +179,11 @@ const login = async (req, res) => {
 
     } catch (error) {
         console.error("Login error:", error.message);
-        res.status(500).json({
-            message: "Server error"
+        const isDbError = error.name === "MongooseError" || error.message.includes("buffering timed out");
+        res.status(isDbError ? 503 : 500).json({
+            message: isDbError
+                ? "Database connection timed out. Please verify MongoDB status."
+                : (error.message || "Server error")
         });
     }
 };
