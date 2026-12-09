@@ -101,7 +101,7 @@ function LegalGuidance() {
     {
       id: 1,
       sender: "system",
-      text: "Welcome to Nityadhikar Legal Guidance. Select a category above, choose your preferred language, and describe what happened below. Our AI-powered legal assistant will explain your rights under Indian law in simple terms."
+      text: "Welcome to Nitiyadhikar Legal Guidance. Select a category above, choose your preferred language, and describe what happened below. Our AI-powered legal assistant will explain your rights under Indian law in simple terms."
     }
   ]);
 

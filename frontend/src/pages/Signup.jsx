@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { signupUser } from "../services/authApi";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
-import smallLogo from "../assets/small-logo-new.png";
+import BrandLogo from "../components/BrandLogo";
 
 function Signup() {
     const [formData, setFormData] = useState({
@@ -160,15 +160,11 @@ function Signup() {
             <div className="auth-page-container">
                 <div className="auth-card auth-card-wide">
                     <div className="auth-header">
-                        <div style={{ margin: "0 auto 0.75rem auto", width: 46, height: 46 }}>
-                            <img 
-                                src={smallLogo} 
-                                alt="Nityadhikar Logo" 
-                                style={{ width: "100%", height: "100%", borderRadius: "10px", objectFit: "cover" }}
-                            />
+                        <div style={{ marginBottom: "0.65rem" }}>
+                            <BrandLogo variant="auth" showIcon />
                         </div>
                         <h2 className="auth-title">Create Account</h2>
-                        <p className="auth-subtitle">Join Nityadhikar for accessible legal guidance</p>
+                        <p className="auth-subtitle">Join Nitiyadhikar for accessible legal guidance</p>
                     </div>
 
                     {errorMessage && (
@@ -326,7 +322,7 @@ function Signup() {
                                     disabled={isLoading}
                                 />
                                 <label htmlFor="termsAccepted" className="checkbox-label">
-                                    I agree to the <strong>Terms & Conditions</strong> and Privacy Policy of Nityadhikar.
+                                    I agree to the <strong>Terms & Conditions</strong> and Privacy Policy of Nitiyadhikar.
                                 </label>
                             </div>
                             {fieldErrors.termsAccepted && <span className="field-error-text">{fieldErrors.termsAccepted}</span>}

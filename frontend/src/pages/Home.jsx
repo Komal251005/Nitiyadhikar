@@ -1,3 +1,5 @@
+import { useEffect } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import LegalGuidance from "../components/LegalGuidance";
@@ -5,9 +7,29 @@ import DocumentAnalysis from "../components/DocumentAnalysis";
 import largeLogo from "../assets/large-logo.png";
 
 function Home() {
+  const { hash } = useLocation();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (hash) {
+      const targetId = hash.slice(1);
+      const el = document.getElementById(targetId);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth" });
+      }
+    } else {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }, [hash]);
+
   const scrollToSection = (id) => {
-    const el = document.getElementById(id);
-    if (el) el.scrollIntoView({ behavior: "smooth" });
+    const targetHash = `#${id}`;
+    if (hash !== targetHash) {
+      navigate(`/${targetHash}`);
+    } else {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: "smooth" });
+    }
   };
 
   return (
@@ -47,7 +69,7 @@ function Home() {
               <div className="hero-disclaimer">
                 <span className="disclaimer-icon">ℹ</span>
                 <span>
-                  Nityadhikar provides general legal information and guidance for educational purposes. It does not replace professional legal advice.
+                  Nitiyadhikar provides general legal information and guidance for educational purposes. It does not replace professional legal advice.
                 </span>
               </div>
             </div>
@@ -57,7 +79,7 @@ function Home() {
               <div style={{ overflow: "hidden", borderRadius: "var(--radius-md)", marginBottom: "1.25rem" }}>
                 <img 
                   src={largeLogo} 
-                  alt="Nityadhikar Official Competition Logo" 
+                  alt="Nitiyadhikar Official Competition Logo" 
                   style={{ width: "100%", maxHeight: "260px", objectFit: "contain", borderRadius: "var(--radius-md)" }}
                 />
               </div>
@@ -75,12 +97,12 @@ function Home() {
         </div>
       </section>
 
-      {/* HOW NITYADHIKAR HELPS SECTION */}
+      {/* HOW NITIYADHIKAR HELPS SECTION */}
       <section id="how-it-works" className="section">
         <div className="container">
           <div className="section-header">
             <span className="section-tag">How It Works</span>
-            <h2 className="section-title">How Nityadhikar Helps You</h2>
+            <h2 className="section-title">How Nitiyadhikar Helps You</h2>
             <p className="section-description">
               Getting legal information shouldn't be confusing. Follow three easy steps to get guidance on your situation.
             </p>
@@ -140,12 +162,12 @@ function Home() {
       {/* DOCUMENT ANALYSIS SECTION */}
       <DocumentAnalysis />
 
-      {/* ABOUT NITYADHIKAR SECTION */}
-      <section id="about-nityadhikar" className="section section-warm">
+      {/* ABOUT NITIYADHIKAR SECTION */}
+      <section id="about-nitiyadhikar" className="section section-warm">
         <div className="container">
           <div className="about-grid">
             <div>
-              <span className="section-tag">About Nityadhikar</span>
+              <span className="section-tag">About Nitiyadhikar</span>
               <h2 className="section-title" style={{ textAlign: "left" }}>
                 Bridge the Gap in Legal Awareness
               </h2>
@@ -153,13 +175,13 @@ function Home() {
                 Legal information can be difficult to access and even harder to understand for everyday citizens.
               </p>
               <p style={{ fontSize: "1rem", color: "var(--text-dark)", lineHeight: 1.6 }}>
-                Nityadhikar aims to simplify legal access by serving as an intuitive guide. We help users navigate through rights, procedures, document obligations, and next steps with complete confidence.
+                Nitiyadhikar aims to simplify legal access by serving as an intuitive guide. We help users navigate through rights, procedures, document obligations, and next steps with complete confidence.
               </p>
             </div>
 
             <div className="about-card">
               <h3 style={{ fontSize: "1.25rem", fontWeight: 700, color: "var(--black)", marginBottom: "1rem" }}>
-                Core Objectives of Nityadhikar
+                Core Objectives of Nitiyadhikar
               </h3>
               <ul className="about-list">
                 <li className="about-item">

@@ -1,4 +1,4 @@
-/* App Component Styling for Nityadhikar */
+/* App Component Styling for Nitiyadhikar */
 
 /* NAVBAR STYLING */
 .navbar {
@@ -46,36 +46,170 @@
   color: var(--primary-mustard);
 }
 
+/* REUSABLE BRAND LOGO & WORDMARK */
+.brand-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  text-decoration: none;
+  line-height: 1.1;
+}
+
+.brand-logo-icon-img {
+  border-radius: 8px;
+  object-fit: cover;
+  flex-shrink: 0;
+  display: block;
+}
+
+.brand-logo-wordmark {
+  display: inline-flex;
+  align-items: baseline;
+  font-family: var(--font-family);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.brand-logo-prefix {
+  color: var(--brand-orange);
+}
+
+.brand-logo-suffix {
+  color: var(--brand-black);
+}
+
+/* Navbar size variant */
+.brand-logo--navbar .brand-logo-icon-img {
+  width: 40px;
+  height: 40px;
+}
+
+.brand-logo--navbar .brand-logo-wordmark {
+  font-size: clamp(1.15rem, 1.5vw, 1.35rem);
+}
+
+/* Footer size variant (light surface keeps #171717 and #EA580C readable on dark footer) */
+.brand-logo--footer {
+  background-color: var(--white);
+  padding: 0.45rem 0.9rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+.brand-logo--footer .brand-logo-icon-img {
+  width: 36px;
+  height: 36px;
+  border-radius: 6px;
+}
+
+.brand-logo--footer .brand-logo-wordmark {
+  font-size: clamp(1.15rem, 1.6vw, 1.35rem);
+}
+
+/* Auth & Dashboard size variant */
+.brand-logo--auth {
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.65rem;
+  text-align: center;
+}
+
+.brand-logo--auth .brand-logo-icon-img {
+  width: 50px;
+  height: 50px;
+  border-radius: 10px;
+}
+
+.brand-logo--auth .brand-logo-wordmark {
+  font-size: clamp(1.3rem, 2.2vw, 1.55rem);
+}
+
+@media (max-width: 768px) {
+  .brand-logo--navbar {
+    gap: 0.55rem;
+  }
+
+  .brand-logo--navbar .brand-logo-icon-img {
+    width: 34px;
+    height: 34px;
+  }
+
+  .brand-logo--auth .brand-logo-icon-img {
+    width: 44px;
+    height: 44px;
+  }
+}
+
 .nav-menu {
   display: flex;
   align-items: center;
-  gap: 2rem;
+  gap: 1.65rem;
   list-style: none;
 }
 
 .nav-link {
-  font-weight: 500;
-  color: var(--text-dark);
-  font-size: 0.95rem;
-  transition: color 0.2s ease;
-  position: relative;
-  padding: 0.25rem 0;
-}
-
-.nav-link:hover, .nav-link.active {
-  color: var(--black);
   font-weight: 600;
+  color: var(--text-medium);
+  font-size: 0.95rem;
+  transition: color 0.2s ease, opacity 0.2s ease;
+  position: relative;
+  padding: 0.35rem 0.1rem;
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
 }
 
-.nav-link.active::after {
+.nav-link::after {
   content: '';
   position: absolute;
-  bottom: -4px;
+  bottom: -3px;
   left: 0;
   width: 100%;
   height: 2.5px;
-  background-color: var(--primary-mustard);
+  background-color: var(--brand-orange);
   border-radius: 2px;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.nav-link:hover {
+  color: var(--brand-black);
+}
+
+.nav-link:hover::after {
+  transform: scaleX(0.45);
+}
+
+.nav-link.active {
+  color: var(--brand-black);
+  font-weight: 700;
+}
+
+.nav-link.active::after {
+  transform: scaleX(1);
+}
+
+.nav-auth-btn.btn-outline.active {
+  border-color: var(--brand-orange);
+  color: var(--brand-orange);
+  background-color: var(--primary-mustard-light);
+}
+
+.nav-auth-btn.btn-primary.active {
+  box-shadow: 0 0 0 2px var(--white), 0 0 0 4px var(--brand-orange);
+}
+
+.navbar-brand:focus-visible,
+.nav-link:focus-visible,
+.mobile-toggle:focus-visible,
+.nav-auth-btn:focus-visible {
+  outline: 2.5px solid var(--brand-orange);
+  outline-offset: 3px;
+  border-radius: 6px;
 }
 
 .nav-actions {
@@ -87,10 +221,23 @@
 .mobile-toggle {
   display: none;
   background: none;
-  border: none;
+  border: 1.5px solid transparent;
+  border-radius: var(--radius-sm);
+  padding: 0.25rem 0.5rem;
   font-size: 1.5rem;
+  line-height: 1;
   cursor: pointer;
-  color: var(--black);
+  color: var(--brand-black);
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.mobile-toggle:hover {
+  background-color: var(--bg-warm);
+  border-color: var(--border-light);
+}
+
+.section[id] {
+  scroll-margin-top: 84px;
 }
 
 /* HERO SECTION */
@@ -860,6 +1007,16 @@
 }
 
 /* RESPONSIVE DESIGN BREAKPOINTS */
+@media (max-width: 1120px) {
+  .nav-menu {
+    gap: 1.15rem;
+  }
+
+  .nav-link {
+    font-size: 0.9rem;
+  }
+}
+
 @media (max-width: 992px) {
   .hero-grid, .about-grid, .footer-grid {
     grid-template-columns: 1fr;
@@ -884,31 +1041,67 @@
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 900px) {
   .nav-menu {
-    display: none;
     position: absolute;
     top: 100%;
     left: 0;
     width: 100%;
     background-color: var(--white);
     flex-direction: column;
-    padding: 1.5rem;
-    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+    align-items: flex-start;
+    padding: 1.25rem 1.5rem 1.5rem;
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.1);
     border-bottom: 1.5px solid var(--border-light);
-    gap: 1.25rem;
+    gap: 0.85rem;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-8px);
+    pointer-events: none;
+    transition: opacity 0.22s ease, transform 0.22s ease, visibility 0.22s ease;
+    z-index: 999;
   }
   
   .nav-menu.mobile-open {
-    display: flex;
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+
+  .nav-menu li {
+    width: 100%;
+  }
+
+  .nav-menu .nav-link {
+    padding: 0.45rem 0;
+    font-size: 1rem;
+  }
+
+  .nav-menu .nav-auth-btn {
+    width: 100%;
+    justify-content: center;
+    margin-top: 0.15rem;
   }
   
   .mobile-toggle {
-    display: block;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
-  
+}
+
+@media (max-width: 768px) {
   .hero-title {
     font-size: 2.4rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-menu,
+  .nav-link,
+  .nav-link::after {
+    transition: none;
   }
 }
 

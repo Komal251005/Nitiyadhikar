@@ -3,7 +3,7 @@ import { useNavigate, Link } from "react-router-dom";
 import { loginUser } from "../services/authApi";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
-import smallLogo from "../assets/small-logo-new.png";
+import BrandLogo from "../components/BrandLogo";
 
 function Login() {
     const [username, setUsername] = useState("");
@@ -50,15 +50,11 @@ function Login() {
             <div className="auth-page-container">
                 <div className="auth-card">
                     <div className="auth-header">
-                        <div style={{ margin: "0 auto 1rem auto", width: 50, height: 50 }}>
-                            <img 
-                                src={smallLogo} 
-                                alt="Nityadhikar Logo" 
-                                style={{ width: "100%", height: "100%", borderRadius: "10px", objectFit: "cover" }}
-                            />
+                        <div style={{ marginBottom: "0.75rem" }}>
+                            <BrandLogo variant="auth" showIcon />
                         </div>
                         <h2 className="auth-title">Welcome Back</h2>
-                        <p className="auth-subtitle">Sign in to access Nityadhikar services</p>
+                        <p className="auth-subtitle">Sign in to access Nitiyadhikar services</p>
                     </div>
 
                     {errorMessage && (

@@ -1,12 +1,12 @@
-# Nityadhikar ⚖️
+# Nitiyadhikar ⚖️
 
 ### AI-Powered Legal Advisory Platform
 
-Nityadhikar is an AI-powered legal advisory platform designed to make legal information **simpler, more accessible, and easier to understand**.
+Nitiyadhikar is an AI-powered legal advisory platform designed to make legal information **simpler, more accessible, and easier to understand**.
 
 The platform helps users explore legal information, understand their rights and procedures, identify relevant legal provisions, and analyze legal documents through an easy-to-use interface.
 
-> **Disclaimer:** Nityadhikar provides general legal information and guidance. It is not a substitute for professional legal advice from a qualified lawyer.
+> **Disclaimer:** Nitiyadhikar provides general legal information and guidance. It is not a substitute for professional legal advice from a qualified lawyer.
 
 ---
 
@@ -14,7 +14,7 @@ The platform helps users explore legal information, understand their rights and 
 
 Legal information can often be difficult to understand because of complex terminology, lengthy documents, and limited accessibility to reliable resources.
 
-**Nityadhikar** aims to bridge this gap by combining:
+**Nitiyadhikar** aims to bridge this gap by combining:
 
 * 🤖 Artificial Intelligence
 * 🧠 Natural Language Processing
@@ -28,7 +28,7 @@ The goal is to help users understand legal information in **simple and accessibl
 
 ## 🎯 Project Objectives
 
-The main objectives of Nityadhikar are to:
+The main objectives of Nitiyadhikar are to:
 
 * Make legal information easier for users to understand.
 * Provide simple explanations of legal concepts and provisions.
@@ -113,7 +113,7 @@ The main objectives of Nityadhikar are to:
 ## 📂 Project Structure
 
 ```text
-Nityadhikar/
+Nitiyadhikar/
 │
 ├── backend/
 │   ├── controllers/
@@ -171,7 +171,7 @@ A live deployment and demonstration link will be added once the project is deplo
 
 ## 🔮 Future Scope
 
-Nityadhikar can be further enhanced with:
+Nitiyadhikar can be further enhanced with:
 
 * 🌐 Multilingual legal assistance
 * 🎙️ Voice-based interaction
@@ -186,7 +186,7 @@ Nityadhikar can be further enhanced with:
 
 ## ⚠️ Disclaimer
 
-Nityadhikar is an educational and informational platform designed to assist users in understanding general legal information.
+Nitiyadhikar is an educational and informational platform designed to assist users in understanding general legal information.
 
 The information provided by the platform should not be considered professional legal advice. Users should consult a qualified legal professional for advice regarding specific legal situations.
 
@@ -194,7 +194,7 @@ The information provided by the platform should not be considered professional l
 
 ## 👩‍💻 Project Team
 
-**Nityadhikar** is developed as a final-year engineering project by students of:
+**Nitiyadhikar** is developed as a final-year engineering project by students of:
 
 **Zeal College of Engineering and Research**
 Savitribai Phule Pune University

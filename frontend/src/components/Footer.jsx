@@ -1,11 +1,21 @@
-import { Link } from "react-router-dom";
-import mediumLogo from "../assets/medium-logo.png";
+import { Link, useLocation } from "react-router-dom";
+import BrandLogo from "./BrandLogo";
 
 function Footer() {
-  const scrollToSection = (sectionId) => {
-    const element = document.getElementById(sectionId);
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth" });
+  const { pathname } = useLocation();
+
+  const handleSectionClick = (sectionId) => {
+    if (pathname === "/") {
+      const element = document.getElementById(sectionId);
+      if (element) {
+        element.scrollIntoView({ behavior: "smooth" });
+      }
+    }
+  };
+
+  const handleHomeClick = () => {
+    if (pathname === "/") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
   };
 
@@ -16,11 +26,7 @@ function Footer() {
           {/* Brand Info */}
           <div>
             <div style={{ marginBottom: "0.75rem" }}>
-              <img 
-                src={mediumLogo} 
-                alt="Nityadhikar Official Logo" 
-                style={{ height: "65px", width: "auto", borderRadius: "6px" }}
-              />
+              <BrandLogo variant="footer" showIcon iconAlt="Nitiyadhikar Official Logo" />
             </div>
             <p className="footer-brand-text">
               Legal Help, Made Easier. An AI-based legal guidance platform designed to make legal rights, procedures, and documents simple and accessible for everyone.
@@ -32,27 +38,43 @@ function Footer() {
             <h4 className="footer-column-title">Quick Links</h4>
             <ul className="footer-links">
               <li>
-                <Link to="/" className="footer-link">Home</Link>
+                <Link to="/" className="footer-link" onClick={handleHomeClick}>Home</Link>
               </li>
               <li>
-                <button className="footer-link" onClick={() => scrollToSection("how-it-works")}>
+                <Link
+                  to="/#how-it-works"
+                  className="footer-link"
+                  onClick={() => handleSectionClick("how-it-works")}
+                >
                   How It Works
-                </button>
+                </Link>
               </li>
               <li>
-                <button className="footer-link" onClick={() => scrollToSection("legal-guidance")}>
+                <Link
+                  to="/#legal-guidance"
+                  className="footer-link"
+                  onClick={() => handleSectionClick("legal-guidance")}
+                >
                   Legal Guidance
-                </button>
+                </Link>
               </li>
               <li>
-                <button className="footer-link" onClick={() => scrollToSection("document-analysis")}>
+                <Link
+                  to="/#document-analysis"
+                  className="footer-link"
+                  onClick={() => handleSectionClick("document-analysis")}
+                >
                   Document Analysis
-                </button>
+                </Link>
               </li>
               <li>
-                <button className="footer-link" onClick={() => scrollToSection("about-nityadhikar")}>
-                  About Nityadhikar
-                </button>
+                <Link
+                  to="/#about-nitiyadhikar"
+                  className="footer-link"
+                  onClick={() => handleSectionClick("about-nitiyadhikar")}
+                >
+                  About Nitiyadhikar
+                </Link>
               </li>
             </ul>
           </div>
@@ -62,7 +84,7 @@ function Footer() {
             <h4 className="footer-column-title">Legal Disclaimer</h4>
             <div className="footer-disclaimer-box">
               <p>
-                <strong>Important Notice:</strong> Nityadhikar provides general legal information and guidance for educational purposes. It does not replace professional legal advice.
+                <strong>Important Notice:</strong> Nitiyadhikar provides general legal information and guidance for educational purposes. It does not replace professional legal advice.
               </p>
             </div>
           </div>
@@ -70,7 +92,7 @@ function Footer() {
 
         {/* Footer Bottom */}
         <div className="footer-bottom">
-          <p>© {new Date().getFullYear()} Nityadhikar — College Innovation Project for SPPU Avishkar.</p>
+          <p>© {new Date().getFullYear()} Nitiyadhikar — College Innovation Project for SPPU Avishkar.</p>
           <p>Designed for Accessibility & Simplicity</p>
         </div>
       </div>

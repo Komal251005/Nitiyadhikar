@@ -16,9 +16,9 @@ function App() {
             <Route path="/login" element={<Login />} />
             <Route path="/signup" element={<Signup />} />
 
-            {/* Protected User Dashboard */}
+            {/* Protected User Dashboard (including nested dashboard routes) */}
             <Route
-                path="/dashboard"
+                path="/dashboard/*"
                 element={
                     <ProtectedRoute>
                         <Dashboard />

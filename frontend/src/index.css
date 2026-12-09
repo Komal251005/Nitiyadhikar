@@ -1,7 +1,8 @@
 /* 
-  Nityadhikar Visual Identity & Design System
+  Nitiyadhikar Visual Identity & Design System
   Main Visual Palette: White + Black + Mustard Gold (#F69B08)
   Accents: Warm Light Background (#FFF8EA), Dark Brown (#542C09), Orange (#F57414)
+  Brand Wordmark: Niti (#EA580C) + yadhikar (#171717)
 */
 
 :root {
@@ -10,6 +11,8 @@
   --primary-mustard-light: #FFF3DC;
   
   --black: #000000;
+  --brand-black: #171717;
+  --brand-orange: #EA580C;
   --text-dark: #121212;
   --text-medium: #4A4A4A;
   --text-muted: #6B7280;

@@ -1,101 +1,173 @@
-import { useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
-import smallLogo from "../assets/small-logo-new.png";
+import { useEffect, useRef, useState } from "react";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
+import BrandLogo from "./BrandLogo";
+
+const SECTION_LINKS = [
+  { id: "how-it-works", label: "How It Works" },
+  { id: "legal-guidance", label: "Legal Guidance" },
+  { id: "document-analysis", label: "Document Analysis" },
+  { id: "about-nitiyadhikar", label: "About" }
+];
 
 function Navbar() {
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const [openRouteKey, setOpenRouteKey] = useState(null);
+  const [, setStorageTick] = useState(0);
   const location = useLocation();
   const navigate = useNavigate();
+  const navRef = useRef(null);
+  const toggleBtnRef = useRef(null);
 
-  // Check if token exists in localStorage (user is logged in)
-  const token = localStorage.getItem("token");
+  const routeKey = `${location.pathname}${location.hash}`;
+  const mobileOpen = openRouteKey === routeKey;
+
+  const isAuthenticated = Boolean(localStorage.getItem("token"));
+
+  const isHomeActive = location.pathname === "/" && !location.hash;
+  const isDashboardActive =
+    location.pathname === "/dashboard" || location.pathname.startsWith("/dashboard/");
+
+  const isSectionActive = (sectionId) =>
+    location.pathname === "/" && location.hash === `#${sectionId}`;
+
+  // Sync auth state across browser tabs
+  useEffect(() => {
+    const handleStorage = (e) => {
+      if (e.key === "token" || e.key === null) {
+        setStorageTick((prev) => prev + 1);
+      }
+    };
+    window.addEventListener("storage", handleStorage);
+    return () => window.removeEventListener("storage", handleStorage);
+  }, []);
+
+  // Close mobile menu on Escape key or outside click
+  useEffect(() => {
+    if (!mobileOpen) return;
+
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") {
+        setOpenRouteKey(null);
+        toggleBtnRef.current?.focus();
+      }
+    };
+
+    const handlePointerDown = (e) => {
+      if (navRef.current && !navRef.current.contains(e.target)) {
+        setOpenRouteKey(null);
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    document.addEventListener("mousedown", handlePointerDown);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("mousedown", handlePointerDown);
+    };
+  }, [mobileOpen]);
+
+  const closeMobileMenu = () => setOpenRouteKey(null);
 
   const handleLogout = () => {
     localStorage.removeItem("token");
-    setMobileOpen(false);
+    closeMobileMenu();
     navigate("/login");
   };
 
-  const isActive = (path) => {
-    return location.pathname === path ? "nav-link active" : "nav-link";
+  const handleHomeClick = () => {
+    closeMobileMenu();
+    if (location.pathname === "/" && !location.hash) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
   };
 
-  const scrollToSection = (sectionId) => {
-    setMobileOpen(false);
-    if (location.pathname !== "/") {
-      navigate("/");
-      setTimeout(() => {
-        const element = document.getElementById(sectionId);
-        if (element) element.scrollIntoView({ behavior: "smooth" });
-      }, 100);
-    } else {
+  const handleSectionClick = (sectionId) => {
+    closeMobileMenu();
+    if (location.pathname === "/" && location.hash === `#${sectionId}`) {
       const element = document.getElementById(sectionId);
-      if (element) element.scrollIntoView({ behavior: "smooth" });
+      if (element) {
+        element.scrollIntoView({ behavior: "smooth" });
+      }
     }
   };
 
   return (
-    <header className="navbar">
-      <div className="container navbar-container">
+    <header className="navbar" ref={navRef}>
+      <nav className="container navbar-container" aria-label="Primary navigation">
         {/* Brand Logo & Name */}
-        <Link to="/" className="navbar-brand" onClick={() => setMobileOpen(false)}>
-          <img 
-            src={smallLogo} 
-            alt="Nityadhikar Logo" 
-            style={{ height: "40px", width: "40px", borderRadius: "8px", objectFit: "cover" }}
-          />
-          <span className="brand-name">
-            Nitya<span className="brand-highlight">dhikar</span>
-          </span>
+        <Link
+          to="/"
+          className="navbar-brand"
+          onClick={handleHomeClick}
+          aria-label="Nitiyadhikar Home"
+        >
+          <BrandLogo variant="navbar" showIcon />
         </Link>
 
         {/* Hamburger button for mobile screens */}
-        <button 
-          className="mobile-toggle" 
-          onClick={() => setMobileOpen(!mobileOpen)}
-          aria-label="Toggle Navigation Menu"
+        <button
+          ref={toggleBtnRef}
+          type="button"
+          className="mobile-toggle"
+          onClick={() =>
+            setOpenRouteKey((prev) => (prev === routeKey ? null : routeKey))
+          }
+          aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
+          aria-expanded={mobileOpen}
+          aria-controls="primary-navigation"
         >
-          {mobileOpen ? "✕" : "☰"}
+          <span aria-hidden="true">{mobileOpen ? "✕" : "☰"}</span>
         </button>
 
         {/* Navigation Links */}
-        <ul className={`nav-menu ${mobileOpen ? "mobile-open" : ""}`}>
+        <ul
+          id="primary-navigation"
+          className={`nav-menu ${mobileOpen ? "mobile-open" : ""}`}
+        >
           <li>
-            <Link to="/" className={isActive("/")} onClick={() => setMobileOpen(false)}>
+            <Link
+              to="/"
+              className={`nav-link ${isHomeActive ? "active" : ""}`}
+              aria-current={isHomeActive ? "page" : undefined}
+              onClick={handleHomeClick}
+            >
               Home
             </Link>
           </li>
-          <li>
-            <button className="nav-link" onClick={() => scrollToSection("how-it-works")}>
-              How It Works
-            </button>
-          </li>
-          <li>
-            <button className="nav-link" onClick={() => scrollToSection("legal-guidance")}>
-              Legal Guidance
-            </button>
-          </li>
-          <li>
-            <button className="nav-link" onClick={() => scrollToSection("document-analysis")}>
-              Document Analysis
-            </button>
-          </li>
-          <li>
-            <button className="nav-link" onClick={() => scrollToSection("about-nityadhikar")}>
-              About
-            </button>
-          </li>
 
-          {/* Right side auth buttons inside mobile menu if screen is small */}
-          {token ? (
-            <>
-              <li>
-                <Link to="/dashboard" className={isActive("/dashboard")} onClick={() => setMobileOpen(false)}>
-                  Dashboard
+          {SECTION_LINKS.map((item) => {
+            const active = isSectionActive(item.id);
+            return (
+              <li key={item.id}>
+                <Link
+                  to={`/#${item.id}`}
+                  className={`nav-link ${active ? "active" : ""}`}
+                  aria-current={active ? "location" : undefined}
+                  onClick={() => handleSectionClick(item.id)}
+                >
+                  {item.label}
                 </Link>
               </li>
+            );
+          })}
+
+          {isAuthenticated ? (
+            <>
               <li>
-                <button className="btn btn-outline btn-sm" onClick={handleLogout}>
+                <NavLink
+                  to="/dashboard"
+                  className={`nav-link ${isDashboardActive ? "active" : ""}`}
+                  aria-current={isDashboardActive ? "page" : undefined}
+                  onClick={closeMobileMenu}
+                >
+                  Dashboard
+                </NavLink>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  className="btn btn-outline btn-sm nav-auth-btn"
+                  onClick={handleLogout}
+                >
                   Logout
                 </button>
               </li>
@@ -103,19 +175,33 @@ function Navbar() {
           ) : (
             <>
               <li>
-                <Link to="/login" className="btn btn-outline btn-sm" onClick={() => setMobileOpen(false)}>
+                <NavLink
+                  to="/login"
+                  end
+                  className={({ isActive }) =>
+                    `btn btn-outline btn-sm nav-auth-btn ${isActive ? "active" : ""}`
+                  }
+                  onClick={closeMobileMenu}
+                >
                   Login
-                </Link>
+                </NavLink>
               </li>
               <li>
-                <Link to="/signup" className="btn btn-primary btn-sm" onClick={() => setMobileOpen(false)}>
+                <NavLink
+                  to="/signup"
+                  end
+                  className={({ isActive }) =>
+                    `btn btn-primary btn-sm nav-auth-btn ${isActive ? "active" : ""}`
+                  }
+                  onClick={closeMobileMenu}
+                >
                   Sign Up
-                </Link>
+                </NavLink>
               </li>
             </>
           )}
         </ul>
-      </div>
+      </nav>
     </header>
   );
 }
